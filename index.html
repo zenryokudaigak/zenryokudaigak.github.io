@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT全力大学生 — Works & Capabilities</title>
+<meta name="description" content="IT全力大学生の自己紹介サイト。AIと一緒につくったもの（ネコ博士の動画、note、通学アプリなど）と、AIとつくれることをまとめています。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zenryokudaigak.github.io/">
+<meta property="og:title" content="IT全力大学生 — Works & Capabilities">
+<meta property="og:description" content="AIと一緒に、なんでもつくる大学生の自己紹介サイト。">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23121212'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23ececea' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23ff3d14'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800&family=JetBrains+Mono:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f2ee; --ink:#121212; --sub:#6c6962; --line:#dedbd3; --panel:#fff;
+    --art-bg:#e8e6e0; --art-dim:#cfccc4; --art-sub:#9a978f;
+    --acc:#ff3d14; --spring:cubic-bezier(.2,1.2,.3,1); --ease:cubic-bezier(.7,0,.2,1);
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:"Inter Tight","Noto Sans JP",sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;line-height:1.7;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:80px 80px;opacity:.35;mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 70%)}
+  main,footer{position:relative;z-index:1}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  ::selection{background:var(--acc);color:#000}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+  .mono{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:400}
+  .sub{color:var(--sub)}
+
+  /* ============ Island ============ */
+  .island{
+    position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;
+    width:248px;height:40px;border-radius:22px;background:#000;color:var(--ink);
+    border:1px solid #232323;overflow:hidden;cursor:pointer;
+    transition:width .6s var(--spring),height .6s var(--spring),border-radius .6s var(--spring);
+  }
+  .island.open{width:min(440px,92vw);height:318px;border-radius:30px;cursor:default}
+  .island.wide{width:min(330px,92vw)}
+  .i-bar{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 7px 0 16px;gap:10px;white-space:nowrap}
+  .i-name{font-weight:600;font-size:13px;letter-spacing:.01em}
+  .i-rec{display:flex;align-items:center;gap:7px;color:var(--sub)}
+  .i-rec b{width:5px;height:5px;border-radius:50%;background:var(--acc);animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.15}}
+  .i-lens{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#2b3346,#050608 62%);border:1px solid #2a2a2a;flex:none}
+  .i-panel{padding:10px 22px 20px;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .4s var(--spring);pointer-events:none}
+  .island.open .i-panel{opacity:1;transform:none;transition-delay:.18s;pointer-events:auto}
+  .i-panel a{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;font-weight:500;letter-spacing:-.01em;padding:8px 0;border-bottom:1px solid #1c1c1c;transition:color .25s,padding .4s var(--spring)}
+  .i-panel a:hover{color:var(--acc);padding-left:8px}
+  .i-panel a span{color:#444}
+  .i-now{margin-top:14px;color:#555}
+  .i-now em{font-style:normal;color:var(--ink)}
+  .i-msg{position:absolute;inset:38px 0 0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;font-size:13px}
+  .island.egg{height:208px;width:min(320px,92vw);border-radius:30px}
+  .island.egg .i-panel{display:none}
+  .island.egg .i-msg{display:flex}
+
+  /* ============ Hero ============ */
+  .hero{padding:110px 0 30px}
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:34px;flex-wrap:wrap}
+  .hero-top h1{font-size:clamp(44px,8.4vw,118px);font-weight:300;line-height:.95;letter-spacing:-.045em}
+  .hero-top h1 b{font-weight:800}
+  .hero-top h1 .acc{color:var(--acc)}
+  .hero-top p{max-width:340px;color:#9a9a96;font-size:14px;font-weight:300}
+
+  .camera{background:#0d0d0d;border:1px solid #1d1d1d;border-radius:36px;padding:12px 12px 0;position:relative}
+  .vf-shell{display:flex;justify-content:center}
+  .vf{position:relative;overflow:hidden;background:#050505;width:100%;height:clamp(340px,46vw,500px);border-radius:26px;
+    transition:width 1s var(--spring),height 1s var(--spring),border-radius 1s var(--spring),transform .12s}
+  .vf.closed{width:170px;height:38px;border-radius:22px}
+  .vf.press{transform:scale(.99)}
+  .vf-inner{position:absolute;inset:0;transition:opacity .5s .55s}
+  .vf.closed .vf-inner{opacity:0;transition:opacity .1s}
+  .frame{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:64px;gap:40px;opacity:0;transition:opacity .45s}
+  .frame.on{opacity:1}
+  .frame .lbl{color:var(--sub);display:block;margin-bottom:18px}
+  .frame h2{font-size:clamp(34px,5vw,68px);font-weight:300;line-height:1.02;letter-spacing:-.04em}
+  .frame h2 b{font-weight:800}
+  .frame p{color:#8a8a86;margin-top:18px;font-size:14px;font-weight:300;max-width:28em}
+  .frame .art{justify-self:end;width:min(100%,340px);aspect-ratio:1}
+  .frame .art svg{width:100%;height:100%}
+  .frame.intro{grid-template-columns:1fr;align-content:center}
+  .frame.intro h2{font-size:clamp(36px,6vw,84px)}
+  .hud{position:absolute;inset:20px 24px;pointer-events:none;color:#555}
+  .hud .c{position:absolute;width:16px;height:16px;border-color:#3a3a3a;border-style:solid}
+  .c.tl{top:0;left:0;border-width:1px 0 0 1px}.c.tr{top:0;right:0;border-width:1px 1px 0 0}
+  .c.bl{bottom:0;left:0;border-width:0 0 1px 1px}.c.br{bottom:0;right:0;border-width:0 1px 1px 0}
+  .hud .top,.hud .bot{position:absolute;left:28px;right:28px;display:flex;justify-content:space-between}
+  .hud .top{top:-2px}.hud .bot{bottom:-4px}
+  .hud .rec{color:var(--acc)}
+  .hud .cross{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%)}
+  .hud .cross::before,.hud .cross::after{content:"";position:absolute;background:#2c2c2c}
+  .hud .cross::before{left:50%;top:0;bottom:0;width:1px}.hud .cross::after{top:50%;left:0;right:0;height:1px}
+  .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  .flash.go{animation:flash .5s ease-out}
+  @keyframes flash{0%{opacity:.9}100%{opacity:0}}
+
+  .body-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 26px 22px}
+  .dial{display:flex;gap:4px;align-items:center}
+  .dial i{width:18px;height:2px;background:#262626;transition:background .3s,width .5s var(--spring)}
+  .dial i.on{background:var(--acc);width:34px}
+  .shutter{width:64px;height:64px;border-radius:50%;border:1px solid #333;display:grid;place-items:center;transition:transform .12s,border-color .3s}
+  .shutter span{width:48px;height:48px;border-radius:50%;background:var(--ink);transition:background .3s,transform .15s}
+  .shutter:hover{border-color:var(--acc)}
+  .shutter:hover span{background:var(--acc)}
+  .shutter.down span,.shutter:active span{transform:scale(.88)}
+  .shutter:focus-visible{outline:1px solid var(--acc);outline-offset:4px}
+  .hint{text-align:right;color:#444}
+
+  .tray{display:flex;gap:8px;align-items:center;height:96px;padding:18px 0 0;overflow:hidden}
+  .tray-empty{color:#3d3d3d}
+  .snap{flex:none;width:96px;height:64px;border:1px solid #262626;border-radius:6px;overflow:hidden;position:relative;animation:slide .6s var(--spring) both;background:#0d0d0d}
+  .snap svg{width:100%;height:100%;display:block}
+  .snap small{position:absolute;left:6px;bottom:3px;font-family:var(--mono);font-size:8px;color:#777;letter-spacing:.06em}
+  @keyframes slide{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+
+  /* ============ Sections ============ */
+  section{padding:110px 0}
+  .head{display:grid;grid-template-columns:200px 1fr auto;gap:30px;align-items:end;margin-bottom:44px;border-top:1px solid var(--line);padding-top:22px}
+  .head h2{font-size:clamp(34px,4.4vw,56px);font-weight:300;letter-spacing:-.04em;line-height:1}
+  .head h2 b{font-weight:800}
+  .head .note{color:var(--sub);font-size:13px;font-weight:300;max-width:280px;text-align:right}
+
+  /* Works */
+  .works{display:grid;grid-template-columns:repeat(4,1fr);border-left:1px solid var(--line)}
+  .work{border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-top:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:20px;position:relative;transition:background .4s}
+  .work:hover{background:#101010}
+  .work .top{display:flex;justify-content:space-between}
+  .work .arr{transition:transform .5s var(--spring),color .3s}
+  .work:hover .arr{transform:translate(3px,-3px);color:var(--acc)}
+  .work .ph{aspect-ratio:1;overflow:hidden;border-radius:4px}
+  .work .ph svg{width:100%;height:100%;display:block;transition:transform .9s var(--ease)}
+  .work:hover .ph svg{transform:scale(1.06)}
+  .work h3{font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .work p{font-size:13px;color:var(--sub);font-weight:300;margin-top:4px}
+
+  /* Capabilities（AIとつくれること） */
+  .caps{display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+  .cap{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:18px;transition:background .4s}
+  .cap:hover{background:#ebe9e3}
+  .cap .top{display:flex;justify-content:space-between;align-items:center}
+  .cap .top .m{display:flex;align-items:center;gap:7px}
+  .cap .top .m i{width:5px;height:5px;border-radius:50%;background:var(--acc);opacity:0;transition:opacity .3s}
+  .cap:hover .top .m i{opacity:1;animation:blink 1.2s infinite}
+  .demo{aspect-ratio:4/3;border-radius:4px;overflow:hidden}
+  .demo svg{width:100%;height:100%;display:block;transition:transform .9s var(--ease)}
+  .cap:hover .demo svg{transform:scale(1.04)}
+  .cap h3{font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .cap p{font-size:13px;color:var(--sub);font-weight:300;margin-top:4px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+  .tags span{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:10px;color:#55534e;text-transform:none;letter-spacing:.04em}
+  .mode7{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:18px 0;border-bottom:1px dashed #cfccc4;color:var(--sub)}
+  .mode7 a{color:var(--ink);transition:color .25s}
+  .mode7 a:hover{color:var(--acc)}
+  /* 図の動き */
+  .demo svg *{transform-box:fill-box}
+  .pop{animation:pop 5s var(--ease) calc(var(--i,0)*.35s) infinite both}
+  @keyframes pop{0%,6%{opacity:0;transform:translateY(5px)}16%,86%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+  .btn{animation:pop 5s var(--ease) calc(var(--i,0)*.35s) infinite both,btn 5s infinite}
+  @keyframes btn{0%,64%{fill:#121212}67%,88%{fill:#ff3d14}100%{fill:#121212}}
+  .cur{animation:cur 5s var(--ease) infinite}
+  @keyframes cur{0%,30%{transform:translate(70px,26px);opacity:0}40%{opacity:1}62%{transform:none}66%{transform:scale(.8)}70%,90%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+  .grow{transform-origin:left center;animation:grow 6s var(--ease) calc(var(--i,0)*.3s) infinite both}
+  @keyframes grow{0%,4%{transform:scaleX(0)}14%,88%{transform:scaleX(1)}98%,100%{transform:scaleX(0)}}
+  .play{animation:play 4s linear infinite}
+  @keyframes play{from{transform:translateX(0)}to{transform:translateX(108px)}}
+  .eq{transform-origin:center bottom;animation:eq .8s ease-in-out infinite alternate}
+  @keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+  .scan{animation:scan 2.6s ease-in-out infinite alternate}
+  @keyframes scan{from{transform:translateY(0)}to{transform:translateY(140px)}}
+  .caret{animation:blink 1s steps(1) infinite}
+
+  /* Contact */
+  .contact{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .mail{display:grid;grid-template-columns:200px 1fr auto;gap:30px;align-items:center;padding:34px 0;position:relative}
+  .mail .addr{font-size:clamp(26px,5vw,68px);font-weight:300;letter-spacing:-.045em;line-height:1.1;word-break:break-all;transition:color .3s}
+  .mail .addr b{font-weight:700}
+  .mail::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease)}
+  .mail:hover::after{transform:scaleX(1)}
+  .mail .arr{font-size:clamp(26px,4vw,52px);font-weight:300;transition:transform .5s var(--spring),color .3s}
+  .mail:hover .arr{transform:translate(6px,-6px);color:var(--acc)}
+  .c-row{display:grid;grid-template-columns:200px 1fr auto;gap:30px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+  .c-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .c-btn{border:1px solid var(--ink);border-radius:99px;padding:10px 18px;transition:background .3s,color .3s,transform .5s var(--spring)}
+  .c-btn:hover{background:var(--ink);color:var(--bg)}
+  .c-btn.solid{background:var(--ink);color:var(--bg)}
+  .c-btn.solid:hover{background:var(--acc);border-color:var(--acc);color:#000}
+  .c-btn:active{transform:scale(.95)}
+  #copyMsg{color:var(--acc)}
+
+  /* About */
+  .about{display:grid;grid-template-columns:200px 1fr 1fr;gap:30px;border-top:1px solid var(--line);padding-top:22px}
+  .about .lead{font-size:clamp(24px,2.6vw,34px);font-weight:300;letter-spacing:-.02em;line-height:1.4}
+  .about .lead b{font-weight:700}
+  .about p.body{color:#9a9a96;font-weight:300;font-size:15px;margin-bottom:24px}
+  .spec div{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+
+  /* Footer */
+  footer{border-top:1px solid var(--line);margin-top:40px;overflow:hidden}
+  .f-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;padding:72px 0 48px}
+  .f-top h4{color:#555;margin-bottom:14px}
+  .f-top a{display:block;margin-bottom:7px;color:#bbb;font-weight:300;transition:color .25s,transform .5s var(--spring)}
+  .f-top a:hover{color:var(--acc);transform:translateX(5px)}
+  .f-lead{font-size:28px;font-weight:300;line-height:1.35;letter-spacing:-.02em}
+  .f-lead b{font-weight:700}
+  .f-stat{margin-top:22px;display:flex;gap:22px;color:#555}
+  .f-stat b{color:var(--ink);font-weight:500}
+  .giant{font-weight:800;font-size:clamp(46px,13.4vw,192px);line-height:.82;letter-spacing:-.055em;white-space:nowrap;text-align:center;user-select:none;color:#151515;-webkit-text-stroke:1px #2a2a2a}
+  .giant span{display:inline-block;transition:transform .6s var(--spring),color .4s,-webkit-text-stroke-color .4s}
+  .giant span:hover{transform:translateY(-10%);color:var(--acc);-webkit-text-stroke-color:var(--acc)}
+  .f-bottom{display:flex;justify-content:space-between;color:#444;padding:20px 0 28px;border-top:1px solid var(--line);margin-top:22px}
+  .f-bottom button:hover{color:var(--ink)}
+
+  .rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+  .rv.in{opacity:1;transform:none}
+
+  @media (max-width:900px){
+    .works,.caps{grid-template-columns:1fr 1fr}
+    .head,.about,.mail,.c-row{grid-template-columns:1fr;gap:14px}
+    .mail .arr{display:none}
+    .head .note{text-align:left}
+    .f-top{grid-template-columns:1fr 1fr}
+    .f-top>div:first-child{grid-column:1/-1}
+    .frame{grid-template-columns:1fr;padding:48px 34px}
+    .frame .art{display:none}
+  }
+  @media (max-width:540px){
+    .works,.caps{grid-template-columns:1fr}
+    .hint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+  /* ============ 明るいテーマ（暗いのはカメラ・アイランド・フッターだけ） ============ */
+  body::before{opacity:.7}
+  .island{color:#ececea}
+  .island.open,.island.egg{box-shadow:0 24px 50px -20px rgba(0,0,0,.45)}
+  .i-now em{color:#fff}
+  .vf,.tray,.i-msg{--art-bg:#0e0e0e;--art-dim:#2a2a2a;--art-sub:#555;color:#ececea}
+  .hero-top p{color:#5e5c57}
+  .camera{color:#ececea;box-shadow:0 40px 80px -40px rgba(0,0,0,.55)}
+  .shutter span{background:#ececea}
+  .tray-empty{color:var(--sub)}
+  .work:hover{background:#ebe9e3}
+  .work.static{cursor:default}
+  .work .badge{font-size:10px;letter-spacing:.08em;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+  .work .badge i{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:wipblink 1.6s steps(2) infinite}
+  @keyframes wipblink{50%{opacity:.2}}
+  .about p.body{color:#55534e}
+  footer{background:#0a0a0a;color:#ececea;border:0;border-radius:40px 40px 0 0;--line:#1f1f1f}
+  .f-stat b{color:#fff}
+
+  /* ============ ユーモアの仕掛け ============ */
+  .vf.shake .vf-inner{filter:blur(7px);transform:translateX(0);animation:jitter .12s linear 6}
+  @keyframes jitter{25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-3px)}75%{transform:translate(-2px,-1px)}}
+  .vf-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:5;background:#000;border:1px solid #333;border-radius:99px;padding:10px 20px;color:#fff;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .25s,transform .4s var(--spring);pointer-events:none}
+  .vf-msg.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .vf-msg b{color:var(--acc);font-weight:500}
+  .bomb{position:absolute;right:8%;bottom:-130px;width:120px;height:120px;border-radius:50%;overflow:hidden;z-index:4;border:1px solid #333;transition:bottom .5s var(--spring);pointer-events:none}
+  .bomb.peek{bottom:-30px}
+  .snap.bombed{border-color:var(--acc)}
+  .giant span{cursor:pointer}
+  .giant span.fall{animation:fall 1.1s cubic-bezier(.5,0,.9,.6) forwards;pointer-events:none}
+  @keyframes fall{to{transform:translateY(160%) rotate(var(--rot));opacity:0}}
+  .giant span.back{animation:back .7s var(--spring) both}
+  @keyframes back{from{transform:translateY(-60%);opacity:0}to{transform:none;opacity:1}}
+  .drop-info{color:#666}
+  .drop-info button{color:var(--acc);text-decoration:underline;text-underline-offset:3px;margin-left:8px}
+</style>
+</head>
+<body>
+
+<!-- 作品ごとの絵（線だけのモノクロ。ファインダー・写真・カードで使い回す） -->
+<template id="art-neko">
+  <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+    <rect width="200" height="200" style="fill:var(--art-bg)" stroke="none"/>
+    <g style="stroke:var(--art-dim)"><path d="M0 50H200M0 100H200M0 150H200M50 0V200M100 0V200M150 0V200"/></g>
+    <path d="M46 158 V74 L72 40 L92 70 H108 L128 40 L154 74 V158 Z"/>
+    <circle cx="80" cy="110" r="14"/><circle cx="120" cy="110" r="14"/><path d="M94 110 H106"/>
+    <circle cx="120" cy="110" r="3" fill="#ff3d14" stroke="none"/>
+    <text x="14" y="190" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="8" letter-spacing="1">01 / NEKO HAKASE</text>
+  </svg>
+</template>
+<template id="art-train">
+  <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+    <rect width="200" height="200" style="fill:var(--art-bg)" stroke="none"/>
+    <path d="M100 70 L20 200 M100 70 L180 200" style="stroke:var(--art-dim)"/>
+    <path d="M86 100 H114 M78 118 H122 M68 142 H132 M54 172 H146" style="stroke:var(--art-dim)"/>
+    <circle cx="100" cy="70" r="30"/>
+    <path d="M100 70 V52 M100 70 L113 79"/>
+    <circle cx="100" cy="70" r="2.5" fill="#ff3d14" stroke="none"/>
+    <text x="14" y="22" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="8" letter-spacing="1">NEXT 08:42 → 09:00</text>
+    <text x="14" y="190" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="8" letter-spacing="1">02 / COMMUTE</text>
+  </svg>
+</template>
+<template id="art-note">
+  <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+    <rect width="200" height="200" style="fill:var(--art-bg)" stroke="none"/>
+    <g style="stroke:var(--art-dim)"><path d="M40 60 H160 M40 76 H160 M40 92 H160 M40 108 H160 M40 124 H130"/></g>
+    <path d="M40 60 H128" stroke="currentColor"/>
+    <path d="M40 140 H72" stroke="#ff3d14" stroke-width="2"/>
+    <rect x="30" y="40" width="140" height="120"/>
+    <text x="14" y="190" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="8" letter-spacing="1">03 / DAILY NOTE</text>
+  </svg>
+</template>
+<template id="art-ai">
+  <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+    <rect width="200" height="200" style="fill:var(--art-bg)" stroke="none"/>
+    <path d="M100 100 L48 54 M100 100 L152 54 M100 100 L48 146 M100 100 L152 146" style="stroke:var(--art-dim)"/>
+    <circle cx="100" cy="100" r="22"/>
+    <rect x="40" y="46" width="16" height="16"/><rect x="144" y="46" width="16" height="16"/>
+    <rect x="40" y="138" width="16" height="16"/><rect x="144" y="138" width="16" height="16" fill="#ff3d14" stroke="none"/>
+    <text x="14" y="190" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="8" letter-spacing="1">04 / AI WORKSPACE</text>
+  </svg>
+</template>
+<template id="art-self">
+  <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+    <rect width="200" height="200" style="fill:var(--art-bg)" stroke="none"/>
+    <circle cx="100" cy="100" r="60" style="stroke:var(--art-dim)"/><circle cx="100" cy="100" r="34" style="stroke:var(--art-dim)"/>
+    <circle cx="100" cy="100" r="4" fill="#ff3d14" stroke="none"/>
+  </svg>
+</template>
+
+<!-- Island -->
+<div class="island" id="island" role="button" aria-label="メニューを開く" aria-expanded="false" tabindex="0">
+  <div class="i-bar">
+    <span class="i-name">IT全力大学生</span>
+    <span class="i-rec mono"><b></b><span id="iClock">--:--</span></span>
+    <span class="i-lens"></span>
+  </div>
+  <div class="i-panel">
+    <a href="#works">Works <span class="mono">01</span></a>
+    <a href="#capabilities">Capabilities <span class="mono">02</span></a>
+    <a href="#about">About <span class="mono">03</span></a>
+    <a href="#contact">Contact <span class="mono">04</span></a>
+    <p class="i-now mono">Now shooting — <em>Commute App</em></p>
+  </div>
+  <div class="i-msg">
+    <div id="eggArt" style="width:88px;height:88px;border-radius:50%;overflow:hidden;border:1px solid #262626"></div>
+    <b style="font-weight:500">ネコ博士が、こちらを見ていた。</b>
+    <span class="mono sub">Hidden frame 00</span>
+  </div>
+</div>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero-top rv in">
+      <h1>Build <b>everything</b><br>with <b class="acc">AI.</b></h1>
+      <p>システムエンジニアを目指す大学2年生。アプリ、動画、文章を、AIと組んでつくっています。シャッターを押すと、作品が1枚ずつ写ります。</p>
+    </div>
+
+    <div class="camera rv in">
+      <div class="vf-shell">
+        <div class="vf closed" id="vf">
+          <div class="vf-inner">
+            <div class="frame intro on" data-art="art-self" data-name="SELF">
+              <div>
+                <span class="lbl mono">Frame 00 — Portfolio</span>
+                <h2>つくる、ためす、<br><b>発信する。</b></h2>
+                <p>Press the shutter.</p>
+              </div>
+            </div>
+            <div class="frame" data-art="art-neko" data-name="NEKO">
+              <div><span class="lbl mono">Frame 01 — Short video</span><h2><b>ネコ博士</b></h2><p>1分で雑学を届けるショート動画シリーズ。映像はすべてコードで生成しています。</p></div>
+              <div class="art"></div>
+            </div>
+            <div class="frame" data-art="art-train" data-name="COMMUTE">
+              <div><span class="lbl mono">Frame 02 — App / In progress</span><h2>大学生の<br><b>通学アプリ</b></h2><p>次の電車と次の授業を、ひとつの画面に。</p></div>
+              <div class="art"></div>
+            </div>
+            <div class="frame" data-art="art-note" data-name="NOTE">
+              <div><span class="lbl mono">Frame 03 — Writing / Daily</span><h2>AI活用の<br><b>note</b></h2><p>AIの使い方と制作の記録を、毎日書いています。</p></div>
+              <div class="art"></div>
+            </div>
+            <div class="frame" data-art="art-ai" data-name="WORKSPACE">
+              <div><span class="lbl mono">Frame 04 — System</span><h2><b>AI作業場</b></h2><p>Claude・ChatGPT・Geminiに役割を分け、仕事を回す自分用のしくみ。</p></div>
+              <div class="art"></div>
+            </div>
+            <div class="hud mono">
+              <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><i class="cross"></i>
+              <div class="top"><span class="rec">● Rec</span><span id="fno">00 / 04</span></div>
+              <div class="bot"><span>ISO 2026</span><span>f/1.8 — 1/250</span></div>
+            </div>
+            <div class="flash" id="flash"></div>
+          </div>
+          <div class="bomb" id="bomb"></div>
+          <div class="vf-msg" id="vfMsg"></div>
+        </div>
+      </div>
+      <div class="body-row">
+        <div class="dial" id="dial"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <button class="shutter" id="shutter" aria-label="シャッターを押す（次の作品へ）"><span></span></button>
+        <div class="hint mono">Space to shoot<br><span style="color:#333">連打は手ブレの元です</span></div>
+      </div>
+    </div>
+    <div class="tray" id="tray"><span class="tray-empty mono">Roll — 0 shots</span></div>
+  </section>
+
+  <section id="works" class="wrap">
+    <div class="head rv">
+      <span class="mono sub">01 — Works</span>
+      <h2>つくった<b>もの</b></h2>
+      <span class="note">アプリ・動画・文章・しくみ。ジャンルを決めずに、全部AIと一緒に。</span>
+    </div>
+    <div class="works rv">
+      <a class="work" href="https://www.youtube.com/channel/UCU_CSHX8EGOR48I6Ko3icAA" target="_blank" rel="noopener"><div class="top"><span class="mono sub">Video</span><span class="arr">↗</span></div><div class="ph" data-art="art-neko"></div><div><h3>ネコ博士</h3><p>コードで作る1分雑学動画</p></div></a>
+      <div class="work static"><div class="top"><span class="mono sub">App — WIP</span><span class="badge mono"><i></i>作業中</span></div><div class="ph" data-art="art-train"></div><div><h3>通学アプリ</h3><p>次の電車と授業をひと目で。ただいま弱火で煮込み中</p></div></div>
+      <a class="work" href="https://note.com/zenryoku_daigak" target="_blank" rel="noopener"><div class="top"><span class="mono sub">Writing</span><span class="arr">↗</span></div><div class="ph" data-art="art-note"></div><div><h3>note</h3><p>AI活用と制作の記録</p></div></a>
+      <div class="work static"><div class="top"><span class="mono sub">System</span><span class="badge mono">Behind the scenes</span></div><div class="ph" data-art="art-ai"></div><div><h3>AI作業場</h3><p>複数のAIで仕事を回す、自分の作業場。このサイトもここで生まれました</p></div></div>
+    </div>
+  </section>
+
+  <section id="capabilities" class="wrap">
+    <div class="head rv">
+      <span class="mono sub">02 — Capabilities</span>
+      <h2>AIと<b>つくれること</b></h2>
+      <span class="note">ひとりと、役割を分けた複数のAIで。ここにないものも、まずは相談してください。</span>
+    </div>
+    <div class="caps rv">
+      <div class="cap">
+        <div class="top"><span class="m mono sub"><i></i>Mode 01</span><span class="mono">Web</span></div>
+        <div class="demo"><svg aria-hidden="true" viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect width="240" height="180" style="fill:var(--art-bg)" stroke="none"/>
+          <rect x="28" y="22" width="184" height="136" rx="6" style="fill:var(--bg)"/>
+          <path d="M28 38 H212"/>
+          <g style="fill:var(--art-dim)" stroke="none"><circle cx="38" cy="30" r="2.5"/><circle cx="46" cy="30" r="2.5"/><circle cx="54" cy="30" r="2.5"/></g>
+          <rect class="pop" style="--i:0" x="42" y="52" width="96" height="11" fill="currentColor" stroke="none"/>
+          <rect class="pop" style="--i:1;fill:var(--art-dim)" x="42" y="69" width="64" height="5" stroke="none"/>
+          <rect class="pop" style="--i:2" x="42" y="86" width="72" height="42"/>
+          <rect class="pop" style="--i:3" x="124" y="86" width="74" height="42"/>
+          <path class="pop" style="--i:2;stroke:var(--art-dim)" d="M50 120 L70 102 L84 114 L94 106 L106 120"/>
+          <circle class="pop" style="--i:3;stroke:var(--art-dim)" cx="161" cy="107" r="10"/>
+          <rect class="btn" style="--i:4" x="42" y="138" width="36" height="10" rx="5" stroke="none"/>
+          <path class="cur" d="M72 142 v13 l3.5 -3.5 l3 6 l2.2 -1 l-3 -6 h5 z" fill="#fff" stroke="#121212" stroke-width="1"/>
+        </svg></div>
+        <div><h3>Webサイト・LP</h3><p>このサイトのような1枚もののページを、動きの演出まで。</p></div>
+        <div class="tags mono"><span>ポートフォリオ</span><span>LP</span><span>動く演出</span></div>
+      </div>
+      <div class="cap">
+        <div class="top"><span class="m mono sub"><i></i>Mode 02</span><span class="mono">App</span></div>
+        <div class="demo"><svg aria-hidden="true" viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect width="240" height="180" style="fill:var(--art-bg)" stroke="none"/>
+          <rect x="84" y="12" width="72" height="156" rx="13" style="fill:var(--bg)"/>
+          <rect x="108" y="19" width="24" height="7" rx="3.5" fill="#121212" stroke="none"/>
+          <text x="96" y="44" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="6" letter-spacing=".8">NEXT TRAIN</text>
+          <text class="cd" x="95" y="67" fill="currentColor" stroke="none" font-family="Inter Tight" font-weight="300" font-size="20" letter-spacing="-.5">03:00</text>
+          <rect x="96" y="75" width="48" height="2" style="fill:var(--art-dim)" stroke="none"/>
+          <rect class="prog" x="96" y="75" width="48" height="2" fill="#ff3d14" stroke="none"/>
+          <g class="pop" style="--i:1"><rect x="96" y="88" width="48" height="18" rx="3"/><circle cx="103" cy="97" r="2.5" fill="#ff3d14" stroke="none"/><path d="M110 94 H136 M110 100 H126" style="stroke:var(--art-dim)"/></g>
+          <g class="pop" style="--i:2"><rect x="96" y="111" width="48" height="18" rx="3"/><circle cx="103" cy="120" r="2.5" style="fill:var(--art-dim)" stroke="none"/><path d="M110 117 H132 M110 123 H122" style="stroke:var(--art-dim)"/></g>
+          <g class="pop" style="--i:3"><rect x="96" y="134" width="48" height="18" rx="3"/><circle cx="103" cy="143" r="2.5" style="fill:var(--art-dim)" stroke="none"/><path d="M110 140 H138 M110 146 H120" style="stroke:var(--art-dim)"/></g>
+        </svg></div>
+        <div><h3>アプリの試作</h3><p>画面の設計から、実際にさわれる試作品まで。</p></div>
+        <div class="tags mono"><span>Webアプリ</span><span>画面設計</span><span>プロトタイプ</span></div>
+      </div>
+      <div class="cap">
+        <div class="top"><span class="m mono sub"><i></i>Mode 03</span><span class="mono">Video</span></div>
+        <div class="demo"><svg aria-hidden="true" viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect width="240" height="180" style="fill:var(--art-bg)" stroke="none"/>
+          <rect x="22" y="16" width="72" height="148" rx="6" style="fill:var(--bg)"/>
+          <g transform="translate(58 76) scale(.4) translate(-100 -110)" stroke-width="3" style="transform-box:view-box">
+            <path d="M46 158 V74 L72 40 L92 70 H108 L128 40 L154 74 V158 Z"/>
+            <circle cx="80" cy="110" r="14"/><circle cx="120" cy="110" r="14"/><path d="M94 110 H106"/>
+            <circle cx="120" cy="110" r="4" fill="#ff3d14" stroke="none"/>
+          </g>
+          <rect class="grow" style="--i:2" x="32" y="128" width="52" height="7" rx="3.5" fill="currentColor" stroke="none"/>
+          <rect class="grow" style="--i:3;fill:var(--art-dim)" x="38" y="140" width="40" height="4" rx="2" stroke="none"/>
+          <text x="108" y="30" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="6.5" letter-spacing=".8">TIMELINE — 00:59</text>
+          <g stroke="none" style="fill:var(--art-dim)"><rect x="108" y="42" width="40" height="12" rx="2"/><rect x="151" y="42" width="34" height="12" rx="2"/><rect x="188" y="42" width="34" height="12" rx="2"/></g>
+          <rect x="122" y="60" width="78" height="12" rx="2"/>
+          <g class="eqs" fill="currentColor" stroke="none"></g>
+          <g class="play"><path d="M110 36 V128" stroke="#ff3d14"/><path d="M106 36 h8 l-4 5 z" fill="#ff3d14" stroke="none"/></g>
+        </svg></div>
+        <div><h3>コードで作る動画</h3><p>ショート動画を、編集ソフトなしでコードから生成します。</p></div>
+        <div class="tags mono"><span>ショート</span><span>横動画</span><span>字幕</span></div>
+      </div>
+      <div class="cap">
+        <div class="top"><span class="m mono sub"><i></i>Mode 04</span><span class="mono">Writing</span></div>
+        <div class="demo"><svg aria-hidden="true" viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect width="240" height="180" style="fill:var(--art-bg)" stroke="none"/>
+          <rect x="52" y="14" width="136" height="152" rx="3" style="fill:var(--bg)"/>
+          <rect class="grow" style="--i:0" x="66" y="30" width="84" height="9" fill="currentColor" stroke="none"/>
+          <rect class="grow" style="--i:1" x="66" y="46" width="30" height="4" fill="#ff3d14" stroke="none"/>
+          <g stroke="none" style="fill:var(--art-dim)">
+            <rect class="grow" style="--i:2" x="66" y="62" width="108" height="4"/>
+            <rect class="grow" style="--i:3" x="66" y="73" width="104" height="4"/>
+            <rect class="grow" style="--i:4" x="66" y="84" width="108" height="4"/>
+            <rect class="grow" style="--i:5" x="66" y="95" width="70" height="4"/>
+            <rect class="grow" style="--i:6" x="72" y="114" width="96" height="4"/>
+            <rect class="grow" style="--i:7" x="72" y="125" width="60" height="4"/>
+            <rect class="grow" style="--i:8" x="66" y="144" width="50" height="4"/>
+          </g>
+          <path class="pop" style="--i:6" d="M66 111 V132" stroke="#ff3d14"/>
+          <rect class="caret" x="119" y="141" width="2" height="10" fill="#ff3d14" stroke="none"/>
+        </svg></div>
+        <div><h3>記事・テンプレート</h3><p>読みやすさ優先の記事と、そのまま使えるひな形。</p></div>
+        <div class="tags mono"><span>note記事</span><span>テンプレート</span><span>構成案</span></div>
+      </div>
+      <div class="cap">
+        <div class="top"><span class="m mono sub"><i></i>Mode 05</span><span class="mono">Automation</span></div>
+        <div class="demo"><svg aria-hidden="true" viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect width="240" height="180" style="fill:var(--art-bg)" stroke="none"/>
+          <path d="M62 90 H100 M140 90 H178 M120 46 V70 M120 110 V134" style="stroke:var(--art-dim)"/>
+          <rect x="18" y="72" width="44" height="36" rx="4" style="fill:var(--bg)"/>
+          <path d="M26 84 H54 M26 92 H46" style="stroke:var(--art-dim)"/>
+          <circle cx="120" cy="90" r="20" style="fill:var(--bg)"/>
+          <text x="120" y="94" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter Tight" font-weight="600" font-size="11">AI</text>
+          <rect x="108" y="26" width="24" height="20" rx="3" style="fill:var(--bg)"/>
+          <rect x="108" y="134" width="24" height="20" rx="3" style="fill:var(--bg)"/>
+          <text x="120" y="38.5" text-anchor="middle" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="5.5">WRITE</text>
+          <text x="120" y="146.5" text-anchor="middle" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="5.5">CHECK</text>
+          <rect x="178" y="66" width="46" height="48" rx="4" style="fill:var(--bg)"/>
+          <rect class="pop" style="--i:3" x="186" y="76" width="30" height="6" fill="currentColor" stroke="none"/>
+          <rect class="pop" style="--i:4;fill:var(--art-dim)" x="186" y="88" width="26" height="4" stroke="none"/>
+          <path class="pop" style="--i:5" d="M188 101 l4 4 l8 -9" stroke="#ff3d14" stroke-width="1.6"/>
+          <text x="40" y="124" text-anchor="middle" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="6">INPUT</text>
+          <text x="201" y="128" text-anchor="middle" style="fill:var(--art-sub)" stroke="none" font-family="JetBrains Mono" font-size="6">OUTPUT</text>
+          <g fill="#ff3d14" stroke="none">
+            <circle r="2.6"><animateMotion dur="3s" repeatCount="indefinite" path="M62 90 H100"/></circle>
+            <circle r="2.6"><animateMotion dur="3s" begin=".75s" repeatCount="indefinite" path="M120 70 V46 V70"/></circle>
+            <circle r="2.6"><animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M120 110 V134 V110"/></circle>
+            <circle r="2.6"><animateMotion dur="3s" begin="2.25s" repeatCount="indefinite" path="M140 90 H178"/></circle>
+          </g>
+        </svg></div>
+        <div><h3>AIで仕事を自動化</h3><p>複数のAIに役割を分けて、くり返しの作業を任せる仕組み。</p></div>
+        <div class="tags mono"><span>AIワークフロー</span><span>自動化</span><span>仕組みづくり</span></div>
+      </div>
+      <div class="cap">
+        <div class="top"><span class="m mono sub"><i></i>Mode 06</span><span class="mono">Research</span></div>
+        <div class="demo"><svg aria-hidden="true" viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect width="240" height="180" style="fill:var(--art-bg)" stroke="none"/>
+          <g style="fill:var(--bg)"><rect x="22" y="18" width="82" height="42" rx="3"/><rect x="22" y="69" width="82" height="42" rx="3"/><rect x="22" y="120" width="82" height="42" rx="3"/></g>
+          <g style="stroke:var(--art-dim)"><path d="M30 30 H94 M30 39 H86 M30 48 H90 M30 81 H92 M30 90 H80 M30 99 H94 M30 132 H88 M30 141 H94 M30 150 H76"/></g>
+          <g stroke="#ff3d14" stroke-width="2.4" opacity=".55"><path class="grow" style="--i:2" d="M30 39 H70"/><path class="grow" style="--i:5" d="M30 90 H62"/><path class="grow" style="--i:8" d="M30 141 H78"/></g>
+          <rect class="scan" x="18" y="16" width="90" height="1.5" fill="#ff3d14" stroke="none"/>
+          <path d="M114 90 H132 M127 85 l5 5 l-5 5"/>
+          <rect x="140" y="34" width="80" height="112" rx="3" style="fill:var(--bg)"/>
+          <rect class="pop" style="--i:1" x="150" y="46" width="50" height="7" fill="currentColor" stroke="none"/>
+          <g class="pop" style="--i:3"><path d="M150 70 l3 3 l6 -6" stroke="#ff3d14"/><path d="M164 70 H208" style="stroke:var(--art-dim)"/></g>
+          <g class="pop" style="--i:5"><path d="M150 88 l3 3 l6 -6" stroke="#ff3d14"/><path d="M164 88 H202" style="stroke:var(--art-dim)"/></g>
+          <g class="pop" style="--i:7"><path d="M150 106 l3 3 l6 -6" stroke="#ff3d14"/><path d="M164 106 H206" style="stroke:var(--art-dim)"/></g>
+          <text class="pop" style="--i:9;fill:var(--art-sub)" x="150" y="134" stroke="none" font-family="JetBrains Mono" font-size="5.5" letter-spacing=".6">SOURCE ×3</text>
+        </svg></div>
+        <div><h3>調査とまとめ</h3><p>たくさんの情報源を読んで、出典つきで1枚にまとめます。</p></div>
+        <div class="tags mono"><span>リサーチ</span><span>比較表</span><span>出典つき</span></div>
+      </div>
+    </div>
+    <div class="mode7 rv">
+      <span><span class="mono">Mode 07 — </span>早起き <span class="mono sub">／ 開発中。見通しは立っていません</span></span>
+      <a class="mono" href="#contact">ここにないものも相談する ↓</a>
+    </div>
+  </section>
+
+  <section id="about" class="wrap">
+    <div class="about rv">
+      <span class="mono sub">03 — About</span>
+      <p class="lead">作りながら覚える。<br><b>AIを、相棒にして。</b></p>
+      <div>
+        <p class="body">IT全力大学生です。システムエンジニアを目指し、アプリや動画を自分で作りながら学んでいます。Claude・ChatGPT・Geminiに役割を分ける「AI作業場」で制作を回し、その過程をnoteとXで発信しています。</p>
+        <div class="spec">
+          <div><span class="mono sub">Status</span><span>大学2年 / SE志望</span></div>
+          <div><span class="mono sub">Focus</span><span>AI × ものづくり</span></div>
+          <div><span class="mono sub">Tools</span><span>Claude / ChatGPT / Gemini</span></div>
+          <div><span class="mono sub">Social</span><span>note / X @zenryoku_daigak</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="wrap">
+    <div class="head rv">
+      <span class="mono sub">04 — Contact</span>
+      <h2>お気軽に、<b>どうぞ。</b></h2>
+      <span class="note">制作の相談、取材、「これ作れる？」の質問まで。相談だけでも大丈夫です。</span>
+    </div>
+    <div class="contact rv">
+      <a class="mail" id="mailLink" href="#contact">
+        <span class="mono sub">Email</span>
+        <span class="addr" id="addr">メールアドレス</span>
+        <span class="arr">↗</span>
+      </a>
+      <div class="c-row">
+        <span class="mono sub">Reply</span>
+        <div class="c-act">
+          <a class="c-btn solid mono" id="mailBtn" href="#contact">メールを書く</a>
+          <button class="c-btn mono" id="copyMail">アドレスをコピー</button>
+          <span class="mono" id="copyMsg"></span>
+        </div>
+        <span class="mono sub">できるだけ早めに返信します（試験期間を除く）</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <div>
+        <p class="f-lead">今日も、AIと<br><b>何かをつくっている。</b></p>
+        <div class="f-stat mono"><span>Tokyo <b id="fClock">--:--:--</b></span><span>Shots <b id="shots">0</b></span></div>
+      </div>
+      <div><h4 class="mono">Site</h4><a href="#works">Works</a><a href="#capabilities">Capabilities</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+      <div><h4 class="mono">Follow</h4><a href="https://x.com/zenryoku_daigak" target="_blank" rel="noopener">X ↗</a><a href="https://note.com/zenryoku_daigak" target="_blank" rel="noopener">note ↗</a><a href="https://www.youtube.com/channel/UCU_CSHX8EGOR48I6Ko3icAA" target="_blank" rel="noopener">YouTube ↗</a></div>
+      <div><h4 class="mono">Contact</h4><a class="mailto" href="#contact">Email ↗</a><a href="#contact">相談する</a></div>
+    </div>
+    <div class="giant" id="giant">IT全力大学生</div>
+    <div class="f-bottom mono"><span>© 2026 IT全力大学生 — 無断転載はネコ博士が見ています</span><span class="drop-info" id="dropInfo">文字はクリックできます</span><button id="totop">Back to top ↑</button></div>
+  </div>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const art=id=>document.getElementById(id).content.firstElementChild.cloneNode(true);
+
+$$(".ph[data-art]").forEach(el=>el.appendChild(art(el.dataset.art)));
+$$(".frame").forEach(f=>{const a=f.querySelector(".art");if(a)a.appendChild(art(f.dataset.art))});
+$("#eggArt").appendChild(art("art-neko"));
+
+// ファインダーが小さな丸から広がる
+const vf=$("#vf");
+setTimeout(()=>vf.classList.remove("closed"),400);
+
+// シャッター
+const frames=$$(".frame"), dots=$$("#dial i"), tray=$("#tray");
+let cur=0, shots=0, recent=[], busy=false;
+const vfMsg=$("#vfMsg"), bomb=$("#bomb");
+bomb.appendChild(art("art-neko"));
+function say(html,ms=1800){vfMsg.innerHTML=html;vfMsg.classList.add("show");clearTimeout(say.t);say.t=setTimeout(()=>vfMsg.classList.remove("show"),ms)}
+function shoot(){
+  if(busy) return;
+  // 連打すると手ブレする
+  const now=Date.now(); recent=recent.filter(t=>now-t<1000); recent.push(now);
+  if(recent.length>=4){
+    recent=[]; busy=true; vf.classList.add("shake");
+    say("<b>手ブレを検知。</b>深呼吸してから、もう一度。",1900);
+    setTimeout(()=>{vf.classList.remove("shake");busy=false},1900);
+    return;
+  }
+  // 24枚でフィルム切れ
+  if(shots>0&&shots%24===0&&!shoot.rewound){
+    shoot.rewound=true; busy=true;
+    say("<b>フィルム切れ。</b>巻き戻しています…",2200);
+    [...tray.children].forEach((c,i)=>setTimeout(()=>c.remove(),i*90));
+    setTimeout(()=>{busy=false;tray.innerHTML='<span class="tray-empty mono">Roll 2 — 現像代はかかりません</span>'},2200);
+    return;
+  }
+  shoot.rewound=false;
+  // 7枚に1回、ネコ博士が写り込む
+  const bombed=(shots+1)%7===0;
+  if(bombed){bomb.classList.add("peek");setTimeout(()=>bomb.classList.remove("peek"),1300)}
+  const f=frames[cur], fl=$("#flash");
+  fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
+  vf.classList.add("press"); setTimeout(()=>vf.classList.remove("press"),120);
+  $("#shutter").classList.add("down"); setTimeout(()=>$("#shutter").classList.remove("down"),140);
+  tray.querySelector(".tray-empty")?.remove();
+  const s=document.createElement("div"); s.className="snap";
+  s.appendChild(art(bombed?"art-neko":f.dataset.art));
+  if(bombed){s.classList.add("bombed");setTimeout(()=>say("<b>写り込み発生。</b>犯人はネコ博士です。"),500)}
+  const cap=document.createElement("small"); cap.textContent=String(++shots).padStart(2,"0")+" "+(bombed?"PHOTOBOMB":f.dataset.name); s.appendChild(cap);
+  tray.prepend(s);
+  if(tray.children.length>10) tray.lastElementChild.remove();
+  $("#shots").textContent=shots;
+  setTimeout(()=>{
+    f.classList.remove("on"); cur=(cur+1)%frames.length; frames[cur].classList.add("on");
+    dots.forEach((d,i)=>d.classList.toggle("on",i===cur));
+    $("#fno").textContent=String(cur).padStart(2,"0")+" / 04";
+  },200);
+}
+$("#shutter").addEventListener("click",shoot);
+addEventListener("keydown",e=>{
+  const ae=document.activeElement;
+  if(e.code==="Space"&&!["INPUT","TEXTAREA","BUTTON","A"].includes(ae.tagName)&&ae!==isl){e.preventDefault();shoot()}
+  if(e.key==="Escape") closeIsland();
+});
+
+// アイランド
+const isl=$("#island");
+function closeIsland(){isl.classList.remove("open","egg")}
+let taps=0,tapT;
+isl.addEventListener("click",e=>{
+  if(e.target.closest(".i-panel a")){closeIsland();return}
+  if(e.target.closest(".i-name")){
+    taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1200);
+    if(taps>=5){taps=0;isl.classList.remove("open");isl.classList.add("egg");return}
+  }
+  if(!isl.classList.contains("egg")) isl.classList.toggle("open");
+});
+isl.addEventListener("keydown",e=>{
+  if(e.target!==isl) return; // メニュー内のリンクのEnterでは開閉しない
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();isl.classList.toggle("open")}
+});
+new MutationObserver(()=>{
+  const o=isl.classList.contains("open");
+  isl.setAttribute("aria-expanded",o);isl.setAttribute("aria-label",o?"メニューを閉じる":"メニューを開く");
+}).observe(isl,{attributes:true,attributeFilter:["class"]});
+document.addEventListener("click",e=>{if(!isl.contains(e.target))closeIsland()});
+addEventListener("scroll",()=>isl.classList.toggle("wide",scrollY>500&&!isl.classList.contains("open")),{passive:true});
+
+// メールアドレス（ロボットに拾われにくいよう、ここで組み立てる）
+const MAIL_USER="oreren727", MAIL_DOMAIN="gmail.com";
+const MAIL=MAIL_USER+"@"+MAIL_DOMAIN;
+const mailHref="mailto:"+MAIL+"?subject="+encodeURIComponent("サイトを見て連絡しました");
+$("#addr").innerHTML=MAIL_USER+"<b>@</b>"+MAIL_DOMAIN;
+[$("#mailLink"),$("#mailBtn"),...$$(".mailto")].forEach(a=>a.href=mailHref);
+const copyMsg=$("#copyMsg");
+$("#copyMail").onclick=async()=>{
+  try{await navigator.clipboard.writeText(MAIL);copyMsg.textContent="コピーしました。現像は不要です。"}
+  catch(e){copyMsg.textContent=MAIL}
+  clearTimeout(copyMsg.t);copyMsg.t=setTimeout(()=>copyMsg.textContent="",2600);
+};
+
+// 動画の図：音のバー
+$$(".eqs").forEach(g=>{
+  for(let i=0;i<19;i++){
+    const r=document.createElementNS("http://www.w3.org/2000/svg","rect");
+    const h=10+((i*7)%5)*5;
+    r.setAttribute("x",108+i*6);r.setAttribute("y",122-h);r.setAttribute("width",3);r.setAttribute("height",h);
+    r.setAttribute("class","eq");r.style.animationDelay=(-i*.13)+"s";g.appendChild(r);
+  }
+});
+// アプリの図：次の電車までのカウントダウン
+let cd=180;
+setInterval(()=>{
+  cd=cd>0?cd-1:180;
+  $$(".cd").forEach(t=>t.textContent=String(Math.floor(cd/60)).padStart(2,"0")+":"+String(cd%60).padStart(2,"0"));
+  $$(".prog").forEach(r=>r.setAttribute("width",48*cd/180));
+},1000);
+
+// スクロールで出す
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});
+$$(".rv").forEach(el=>io.observe(el));
+
+// フッターの大きな文字
+const g=$("#giant");g.innerHTML=[...g.textContent].map(c=>`<span>${c}</span>`).join("");
+// 文字をクリックすると落ちる
+const letters=[...g.children], info=$("#dropInfo");
+const lines=["","あ、落ちた。","まだ落とします？","名前が欠けていきます","半分を切りました","あと少しで無職です","最後の1文字です"];
+g.addEventListener("click",e=>{
+  const sp=e.target.closest("span");if(!sp||sp.classList.contains("fall"))return;
+  sp.style.setProperty("--rot",(Math.random()*80-40)+"deg");
+  sp.classList.remove("back");sp.classList.add("fall");
+  const n=letters.filter(l=>l.classList.contains("fall")).length;
+  if(n===letters.length){info.innerHTML='全部落としましたね。<button id="pick">拾う</button>';
+    $("#pick").onclick=()=>{letters.forEach((l,i)=>setTimeout(()=>{l.classList.remove("fall");l.classList.add("back")},i*80));info.textContent="元通り。何もなかったことにします"};
+  } else info.textContent=lines[n]||"";
+});
+
+// しばらく放っておくと、アイランドが心配する
+const nm=$(".i-name");let idleT,idle=false;
+function wake(){
+  if(idle){idle=false;nm.textContent="おかえりなさい";setTimeout(()=>nm.textContent="IT全力大学生",1600)}
+  clearTimeout(idleT);idleT=setTimeout(()=>{idle=true;nm.textContent="…寝てます？"},15000);
+}
+["mousemove","scroll","keydown","touchstart"].forEach(ev=>addEventListener(ev,wake,{passive:true}));wake();
+
+// タブを離れると、タイトルが呼びかける
+const baseTitle=document.title;
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) document.title="シャッターチャンス、逃してますよ";
+  else{document.title="おかえりなさい";setTimeout(()=>document.title=baseTitle,1500)}
+});
+
+// 時計
+function tick(){
+  const t=new Date().toLocaleTimeString("ja-JP",{timeZone:"Asia/Tokyo"});
+  $("#fClock").textContent=t;$("#iClock").textContent=t.slice(0,-3);
+}
+tick();setInterval(tick,1000);
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("#totop").onclick=()=>scrollTo({top:0,behavior:calm?"auto":"smooth"});
+if(calm) $$("svg").forEach(v=>v.pauseAnimations&&v.pauseAnimations());
+</script>
+</body>
+</html>
