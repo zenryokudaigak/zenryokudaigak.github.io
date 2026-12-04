@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通学タイプ診断 — IT全力大学生</title>
+<meta name="description" content="4駅（4問）で、あなたの通学タイプがわかる診断。1年で電車に乗っている時間も出ます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zenryokudaigak.github.io/tsugaku/">
+<meta property="og:title" content="通学タイプ診断 — 4駅でわかる、あなたの通学のクセ">
+<meta property="og:description" content="4問で、あなたの通学タイプと「1年で電車にいる時間」がわかります。">
+<meta property="og:image" content="https://zenryokudaigak.github.io/tsugaku/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23ff3d14' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f2ec; --ink:#111; --sub:#6c6962; --line:#d8d4ca; --red:#ff3d14; --card:#fff;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+    --sans:"Inter Tight","Noto Sans JP",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  body{min-height:100svh;display:flex;flex-direction:column;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:40px 40px;background-position:-1px -1px}
+  body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(244,242,236,.55),rgba(244,242,236,.95) 70%);pointer-events:none;z-index:0}
+  header,main,footer{position:relative;z-index:1}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--sub)}
+  header a{color:inherit;text-decoration:none}
+  header a:hover{color:var(--red)}
+  .clock{font-variant-numeric:tabular-nums}
+  main{flex:1;width:100%;max-width:620px;margin:0 auto;padding:8px 20px 40px}
+
+  /* 路線（進み具合） */
+  .route{position:relative;display:flex;justify-content:space-between;margin:10px 6px 34px}
+  .route::before{content:"";position:absolute;left:8px;right:8px;top:7px;height:3px;background:var(--line)}
+  .route .fill{position:absolute;left:8px;top:7px;height:3px;background:var(--ink);transition:width .6s cubic-bezier(.6,0,.2,1)}
+  .stop{position:relative;width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--line);transition:border-color .3s,background .3s}
+  .stop.done{border-color:var(--ink);background:var(--ink)}
+  .stop.now{border-color:var(--red);background:var(--bg)}
+  .stop span{position:absolute;top:24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:10px;color:var(--sub)}
+  .train{position:absolute;top:-16px;width:30px;transition:left .6s cubic-bezier(.6,0,.2,1);transform:translateX(-50%)}
+
+  /* 画面 */
+  .screen{display:none}
+  .screen.on{display:block;animation:slide .45s cubic-bezier(.2,.7,.2,1)}
+  @keyframes slide{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--red);margin-bottom:12px}
+  h1{font-size:clamp(34px,8vw,52px);font-weight:600;line-height:1.08;letter-spacing:-.02em}
+  h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:0;color:var(--sub);margin-top:14px;line-height:1.6}
+  .lead{margin:22px 0 30px;color:var(--sub);line-height:1.9;font-size:15px}
+  .btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:500 15px var(--sans);padding:15px 26px;cursor:pointer;transition:transform .15s,background .2s}
+  .btn:hover{background:var(--red)}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:#fff}
+  .note{margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--sub)}
+
+  .q-no{font-family:var(--mono);font-size:12px;color:var(--sub);margin-bottom:10px}
+  .q-text{font-size:clamp(22px,5.4vw,30px);font-weight:600;line-height:1.35;margin-bottom:24px;letter-spacing:-.01em}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font:500 16px var(--sans);color:var(--ink);cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s}
+  .opt:hover{border-color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+  .opt:active{transform:scale(.985)}
+  .opt:focus-visible,.btn:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+  .opt .k{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font:500 11px var(--mono)}
+  .opt.picked{border-color:var(--red);background:#fff4f1}
+  .opt.picked .k{background:var(--red);border-color:var(--red);color:#fff}
+  .aside{margin-top:18px;min-height:20px;font-family:var(--mono);font-size:12px;color:var(--sub)}
+
+  /* 結果（切符） */
+  .ticket{position:relative;background:var(--card);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.08);overflow:hidden}
+  .ticket .top{background:var(--ink);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em}
+  .ticket .top b{color:var(--red);font-weight:500}
+  .ticket .body{padding:26px 22px 22px}
+  .art{float:right;width:96px;height:96px;margin:0 0 8px 12px}
+  .type-sub{font-family:var(--mono);font-size:12px;color:var(--red);letter-spacing:.06em}
+  .type-name{font-size:clamp(30px,8vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:8px 0 14px}
+  .type-desc{line-height:1.9;font-size:15px;clear:both}
+  .perf{position:relative;height:0;border-top:2px dashed var(--line);margin:22px -22px}
+  .perf::before,.perf::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+  .perf::before{left:-12px}.perf::after{right:-12px}
+  .row{display:grid;grid-template-columns:92px 1fr;gap:10px;margin:12px 0;font-size:14px;line-height:1.75}
+  .row .lab{font-family:var(--mono);font-size:11px;color:var(--sub);padding-top:3px}
+  .stat{font-size:15px}
+  .stat b{font-size:26px;font-weight:700;letter-spacing:-.02em}
+  .stat .eq{display:block;color:var(--sub);font-size:13px}
+  .try{font-weight:500}
+  .barcode{display:flex;gap:2px;height:28px;margin-top:18px;opacity:.85}
+  .barcode i{display:block;background:var(--ink)}
+  .stamp{position:absolute;right:20px;bottom:56px;transform:rotate(-12deg) scale(1.6);opacity:0;border:2px solid var(--red);color:var(--red);font:700 13px var(--mono);padding:6px 10px;border-radius:6px;letter-spacing:.1em;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+  .stamp.on{opacity:.9;transform:rotate(-12deg) scale(1)}
+
+  .vote{margin-top:22px;text-align:center}
+  .vote p{font-weight:600;margin-bottom:12px}
+  .vote .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .reply{margin-top:12px;min-height:22px;font-size:14px;color:var(--sub)}
+  .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+  .others{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+  .others h2{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--sub);letter-spacing:.08em;margin-bottom:10px}
+  .others ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .others li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+  .others li small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+  .others li.me{border-color:var(--red)}
+
+  @media (max-width:480px){.art{width:64px;height:64px}.type-name{font-size:28px;word-break:keep-all}.row{grid-template-columns:78px 1fr}}
+  footer{padding:22px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--sub)}
+  footer a{color:var(--ink)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a href="https://zenryokudaigak.github.io/">IT全力大学生</a>
+  <span class="clock" id="clock" aria-hidden="true">--:--</span>
+</header>
+
+<main>
+  <div class="route" id="route" aria-hidden="true">
+    <div class="fill" id="fill" style="width:0"></div>
+    <svg class="train" id="train" viewBox="0 0 30 14" style="left:8px"><rect x="1" y="1" width="28" height="10" rx="3" fill="#111"/><rect x="4" y="3.5" width="5" height="3.5" rx="1" fill="#f4f2ec"/><rect x="12" y="3.5" width="5" height="3.5" rx="1" fill="#f4f2ec"/><rect x="20" y="3.5" width="6" height="3.5" rx="1" fill="#ff3d14"/><circle cx="8" cy="12.5" r="1.5" fill="#111"/><circle cx="22" cy="12.5" r="1.5" fill="#111"/></svg>
+    <div class="stop now"><span>出発</span></div>
+    <div class="stop"><span>1駅</span></div>
+    <div class="stop"><span>2駅</span></div>
+    <div class="stop"><span>3駅</span></div>
+    <div class="stop"><span>4駅</span></div>
+    <div class="stop"><span>到着</span></div>
+  </div>
+
+  <!-- スタート -->
+  <section class="screen on" id="s-start">
+    <p class="eyebrow">COMMUTE TYPE TEST — 01</p>
+    <h1>通学タイプ診断<small>4駅（4問）で、あなたの通学のクセがわかります。<br>1年で電車にいる時間も出ます。</small></h1>
+    <p class="lead">正解はありません。いつもの朝を思い出して、近いものを選んでください。所要時間は、だいたい1駅分です。</p>
+    <button class="btn" id="go">発車する <span aria-hidden="true">→</span></button>
+    <p class="note">駆け込み乗車はご遠慮ください。</p>
+  </section>
+
+  <!-- 質問 -->
+  <section class="screen" id="s-q" aria-live="polite">
+    <p class="q-no" id="qno"></p>
+    <p class="q-text" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <p class="aside" id="aside"></p>
+  </section>
+
+  <!-- 結果 -->
+  <section class="screen" id="s-result">
+    <div class="ticket" id="ticket">
+      <div class="top"><span>通学タイプ診断</span><b id="tno">No.0000</b></div>
+      <div class="body">
+        <svg class="art" id="art" viewBox="0 0 96 96" aria-hidden="true"></svg>
+        <p class="type-sub" id="tsub"></p>
+        <p class="type-name" id="tname"></p>
+        <p class="type-desc" id="tdesc"></p>
+        <div class="perf"></div>
+        <div class="row"><span class="lab">1年の乗車時間</span><span class="stat" id="tstat"></span></div>
+        <div class="row"><span class="lab">明日やること</span><span class="try" id="ttry"></span></div>
+        <div class="row"><span class="lab">相性のいい人</span><span id="tpair"></span></div>
+        <div class="barcode" id="barcode" aria-hidden="true"></div>
+      </div>
+      <div class="stamp" id="stamp">確認済</div>
+    </div>
+
+    <div class="vote">
+      <p>当たってる？</p>
+      <div class="btns">
+        <button class="btn" data-v="yes">当たってる</button>
+        <button class="btn ghost" data-v="no">ちょっと違う</button>
+      </div>
+      <p class="reply" id="reply" aria-live="polite"></p>
+    </div>
+
+    <div class="actions">
+      <a class="btn" id="share" href="#" target="_blank" rel="noopener">Xでシェアする</a>
+      <button class="btn ghost" id="again">もう一度乗る</button>
+    </div>
+
+    <div class="others">
+      <h2>ほかのタイプ</h2>
+      <ul id="others"></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  つくった人：<a href="https://zenryokudaigak.github.io/">IT全力大学生</a>（AIと一緒につくりました）<br>
+  乗車時間は「週4日×30週・往復」で計算した目安です
+</footer>
+
+<script>
+const URL_SELF = "https://zenryokudaigak.github.io/tsugaku/";
+
+const Q = [
+  { t:"片道の通学時間は？", a:[
+      {l:"30分まで", min:25, s:{}},
+      {l:"30分〜1時間", min:45, s:{}},
+      {l:"1時間〜1時間半", min:75, s:{N:1}},
+      {l:"1時間半より長い", min:105, s:{N:1,S:1}} ],
+    aside:"※ 乗り換えの待ち時間も、もちろん含みます。" },
+  { t:"電車では座れる？", a:[
+      {l:"だいたい座れる", s:{S:1,N:1}},
+      {l:"日によって。座れたら勝ち", s:{T:1}},
+      {l:"ほぼ立っている", s:{P:2,T:1}},
+      {l:"座れても、なんとなく立つ", s:{P:2}} ],
+    aside:"※ 席取りゲームの戦績を思い出してください。" },
+  { t:"車内でいちばん長くしていることは？", a:[
+      {l:"SNS・動画を見る", s:{T:3}},
+      {l:"課題・勉強・調べもの", s:{S:3}},
+      {l:"寝る", s:{N:3}},
+      {l:"ぼーっと考えごと・外を見る", s:{P:3}} ],
+    aside:"※ 正直に。誰も見ていません。" },
+  { t:"1限の授業、どうしてる？", a:[
+      {l:"余裕をもって着く", s:{S:1,P:1}},
+      {l:"毎回ギリギリで滑り込む", s:{T:1,N:1}},
+      {l:"そもそも1限は取らない", s:{T:1}},
+      {l:"取ったけど、朝の自分を信用していない", s:{N:2}} ],
+    aside:"※ 次は終点、結果発表です。" }
+];
+
+const TYPES = {
+  P:{ sub:"TYPE P — 考えごと型", name:"つり革の哲学者",
+      desc:"揺れに合わせて重心を移しながら、頭の中では大きめの問いを転がしている人。いいアイデアは、だいたい乗り換えの階段で降ってきます。ただし、思いついた内容は駅を出るころに半分忘れています。",
+      tr:"思いついたことを、駅を出る前に1行だけメモに残す。",
+      pair:"移動式書斎（考えを形にしてくれる）",
+      art:'<circle cx="48" cy="20" r="9" fill="none" stroke="#111" stroke-width="2"/><path d="M48 29v30M48 40l-14-14M48 40l14-6M48 59l-10 26M48 59l10 26" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M28 6h18M37 6v20" stroke="#111" stroke-width="2"/><circle cx="37" cy="26" r="2.5" fill="none" stroke="#111" stroke-width="2"/><circle cx="72" cy="16" r="2" fill="#ff3d14"/><circle cx="78" cy="9" r="3" fill="#ff3d14"/>' },
+  S:{ sub:"TYPE S — 作業型", name:"移動式書斎",
+      desc:"電車を「揺れる自習室」として使いこなす人。駅に着くころにはレポートの序論が終わっています。集中しすぎて、降りる駅を通り過ぎた経験が、1回くらいあるかもしれません。",
+      tr:"降りる駅の2駅前にアラームをかけておく。",
+      pair:"つり革の哲学者（テーマを持ってきてくれる）",
+      art:'<rect x="14" y="44" width="68" height="34" rx="4" fill="none" stroke="#111" stroke-width="2"/><path d="M20 78v10M76 78v10" stroke="#111" stroke-width="2"/><rect x="28" y="26" width="40" height="22" rx="2" fill="none" stroke="#111" stroke-width="2"/><path d="M34 33h20M34 39h26M34 45h14" stroke="#ff3d14" stroke-width="2"/>' },
+  N:{ sub:"TYPE N — 回復型", name:"終点ギャンブラー",
+      desc:"乗った瞬間に眠りにつき、降りる駅の手前でなぜか目が覚める人。この能力は100発100中ではありません。知らない終点の景色を、一度くらい見たことがあるかもしれません。",
+      tr:"寝る前に「降りる駅」を声に出さずに1回となえる。",
+      pair:"スクロール運転士（起こしてくれる）",
+      art:'<path d="M18 70c0-18 14-30 30-30s30 12 30 30" fill="none" stroke="#111" stroke-width="2"/><path d="M36 60c3 3 7 3 10 0M52 60c3 3 7 3 10 0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/><text x="64" y="30" font-family="JetBrains Mono,monospace" font-size="14" fill="#ff3d14">z</text><text x="74" y="20" font-family="JetBrains Mono,monospace" font-size="10" fill="#ff3d14">z</text><path d="M14 80h68" stroke="#111" stroke-width="2"/>' },
+  T:{ sub:"TYPE T — 情報収集型", name:"スクロール運転士",
+      desc:"親指1本で世界のニュースから友だちの昼ごはんまで巡回する人。トレンドに一番早く気づくのはあなたです。ただ、さっき見た動画の内容を聞かれると、少しあやしい。",
+      tr:"今日いちばん面白かった投稿を、1つだけ誰かに話す。",
+      pair:"終点ギャンブラー（寝過ごす前に起こしてあげて）",
+      art:'<rect x="30" y="10" width="36" height="70" rx="6" fill="none" stroke="#111" stroke-width="2"/><path d="M38 24h20M38 34h14M38 44h20M38 54h10" stroke="#111" stroke-width="2"/><path d="M48 66c0-6 0-10 0-14" stroke="#ff3d14" stroke-width="3" stroke-linecap="round"/><path d="M42 56l6-6 6 6" stroke="#ff3d14" stroke-width="2" fill="none"/>' }
+};
+const ORDER = ["P","S","N","T"];
+
+const $ = id => document.getElementById(id);
+let step = 0, picks = [];
+
+function clock(){ const d=new Date(); $("clock").textContent = String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" 発"; }
+clock(); setInterval(clock, 20000);
+
+function route(n){ // n: 0..5
+  const stops=[...document.querySelectorAll(".stop")];
+  stops.forEach((s,i)=>{ s.classList.toggle("done", i<n); s.classList.toggle("now", i===n); });
+  const pct = n/5;
+  $("fill").style.width = `calc((100% - 16px) * ${pct})`;
+  $("train").style.left = `calc(8px + (100% - 16px) * ${pct})`;
+}
+
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); const el=$(id); void el.offsetWidth; el.classList.add("on"); }
+
+function ask(){
+  const q = Q[step];
+  $("qno").textContent = `${step+1}駅目 / 4駅`;
+  $("qtext").textContent = q.t;
+  $("aside").textContent = q.aside;
+  const box = $("opts"); box.innerHTML = "";
+  q.a.forEach((a,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="k">${"ABCD"[i]}</span><span></span>`;
+    b.lastChild.textContent = a.l;
+    b.onclick = () => pick(i, b);
+    box.appendChild(b);
+  });
+  route(step+1);
+  show("s-q");
+  box.firstChild.focus({preventScroll:true});
+}
+
+let busy=false;
+function pick(i, el){
+  if(busy) return; busy=true;
+  el.classList.add("picked");
+  picks[step]=i;
+  setTimeout(()=>{ busy=false; step++; step<Q.length ? ask() : result(); }, 280);
+}
+
+function result(){
+  const sc = {P:0,S:0,N:0,T:0};
+  picks.forEach((p,i)=>{ const s=Q[i].a[p].s; for(const k in s) sc[k]+=s[k]; });
+  // 同点なら3問目（車内でしていること）を優先
+  const main3 = ["T","S","N","P"][picks[2]];
+  let best = main3;
+  ORDER.forEach(k=>{ if(sc[k]>sc[best]) best=k; });
+  const t = TYPES[best];
+
+  const min = Q[0].a[picks[0]].min;
+  const hours = Math.round(min*2*4*30/60); // 往復・週4日・30週
+  const days = (hours/24).toFixed(1);
+  const movies = Math.round(hours*60/120);
+
+  $("tno").textContent = "No." + String(Math.floor(Math.random()*9000)+1000);
+  $("tsub").textContent = t.sub;
+  $("tname").textContent = t.name;
+  $("tdesc").textContent = t.desc;
+  $("art").innerHTML = t.art;
+  $("tstat").innerHTML = `約<b>${hours}</b>時間<span class="eq">＝まる${days}日。映画なら${movies}本ぶん。</span>`;
+  $("ttry").textContent = t.tr;
+  $("tpair").textContent = t.pair;
+
+  const bc=$("barcode"); bc.innerHTML="";
+  for(let i=0;i<46;i++){ const w=[1,1,2,3][Math.floor(Math.random()*4)]; const s=document.createElement("i"); s.style.width=w+"px"; s.style.opacity=Math.random()<.15?0:1; bc.appendChild(s); }
+
+  $("stamp").classList.remove("on"); $("reply").textContent="";
+  const ul=$("others"); ul.innerHTML="";
+  ORDER.forEach(k=>{ const li=document.createElement("li"); if(k===best) li.className="me"; li.innerHTML=`<span></span><small></small>`; li.firstChild.textContent=TYPES[k].name; li.lastChild.textContent=k===best?"あなた":TYPES[k].sub.split("— ")[1]; ul.appendChild(li); });
+
+  const text = `私の通学タイプは「${t.name}」でした。\n1年で電車にいる時間は約${hours}時間（まる${days}日）。\n\n#通学タイプ診断\n`;
+  $("share").href = "https://twitter.com/intent/tweet?text="+encodeURIComponent(text)+"&url="+encodeURIComponent(URL_SELF);
+
+  route(5);
+  show("s-result");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".vote .btn").forEach(b=>b.onclick=()=>{
+  if(b.dataset.v==="yes"){
+    $("stamp").textContent="確認済"; $("stamp").classList.add("on");
+    $("reply").textContent="ご乗車ありがとうございました。またのご利用をお待ちしております。";
+  }else{
+    $("stamp").textContent="乗り換え"; $("stamp").classList.add("on");
+    $("reply").textContent="失礼しました。ほかのタイプも見てみてください。ダイヤは日々改善中です。";
+  }
+});
+
+$("go").onclick = () => { step=0; picks=[]; ask(); };
+$("again").onclick = () => { step=0; picks=[]; route(0); show("s-start"); window.scrollTo({top:0}); };
+</script>
+</body>
+</html>
