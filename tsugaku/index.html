@@ -108,6 +108,12 @@
   .others li small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
   .others li.me{border-color:var(--red)}
 
+  .rec{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .rec .pr{display:inline-block;font:500 11px var(--mono);letter-spacing:.06em;border:1px solid var(--sub);color:var(--sub);border-radius:4px;padding:1px 6px;margin-bottom:10px}
+  .rec h3{font-size:17px;font-weight:700;line-height:1.5;margin-bottom:8px}
+  .rec p{font-size:14px;line-height:1.85;color:var(--ink)}
+  .rec .btn{margin-top:14px;font-size:14px;padding:12px 20px}
+  .rec .fine{margin-top:10px;font-size:11px;color:var(--sub);line-height:1.7}
   @media (max-width:480px){.art{width:64px;height:64px}.type-name{font-size:28px;word-break:keep-all}.row{grid-template-columns:78px 1fr}}
   footer{padding:22px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--sub)}
   footer a{color:var(--ink)}
@@ -167,6 +173,15 @@
       <div class="stamp" id="stamp">確認済</div>
     </div>
 
+
+    <aside class="rec" id="rec" aria-label="広告">
+      <span class="pr">PR・広告</span>
+      <h3 id="rtitle"></h3>
+      <p id="rtext"></p>
+      <a class="btn" id="rlink" href="#" target="_blank" rel="sponsored noopener"></a>
+      <p class="fine">Amazonアソシエイトのリンクです。ここから申し込まれると、つくった人に紹介料が入ります（あなたの料金は変わりません）。料金・無料体験などの条件は、リンク先の公式ページで確かめてください。</p>
+    </aside>
+
     <div class="vote">
       <p>当たってる？</p>
       <div class="btns">
@@ -190,7 +205,8 @@
 
 <footer>
   つくった人：<a href="https://zenryokudaigak.github.io/">IT全力大学生</a>（AIと一緒につくりました）<br>
-  乗車時間は「週4日×30週・往復」で計算した目安です
+  乗車時間は「週4日×30週・往復」で計算した目安です<br>
+  結果画面にアフィリエイト広告（PR）を含みます。Amazonのアソシエイトとして、IT全力大学生は適格販売により収入を得ています。
 </footer>
 
 <script>
@@ -246,6 +262,21 @@ const TYPES = {
       art:'<rect x="30" y="10" width="36" height="70" rx="6" fill="none" stroke="#111" stroke-width="2"/><path d="M38 24h20M38 34h14M38 44h20M38 54h10" stroke="#111" stroke-width="2"/><path d="M48 66c0-6 0-10 0-14" stroke="#ff3d14" stroke-width="3" stroke-linecap="round"/><path d="M42 56l6-6 6 6" stroke="#ff3d14" stroke-width="2" fill="none"/>' }
 };
 const ORDER = ["P","S","N","T"];
+
+const TAG = "zenryokudaiga-22";
+const REC = {
+  audible:{ link:"https://www.amazon.co.jp/hz/audible/mlp?tag="+TAG, btn:"Audibleを見てみる（Amazon）",
+    title:h=>`その${h}時間、耳で本を読む手もあります`,
+    text:(t,h,b)=>`${t}は、手や目を使わずにできる時間の使い方と相性がいいタイプです。Audible（Amazonの聴く読書）なら、立ったままでも目を閉じたままでも本を聴けます。${b>0?`1冊を10時間と仮定して時間だけで換算すると、1年の乗車時間は最大で約${b}冊ぶんです。`:""}` },
+  student:{ link:"https://www.amazon.co.jp/amazonprime/student?tag="+TAG, btn:"Prime Studentを見てみる（Amazon）",
+    title:h=>`その${h}時間を、学生向けの特典で使う`,
+    text:(t,h,b,k)=>(k==="S"
+      ? `車内を自習室にできる${t}には、読む本と作業用BGMを増やす手があります。Prime Student（Amazonの学生向けプラン）には、対象の本の読み放題（Prime Reading）や音楽（Amazon Music Prime）などがまとまっています。`
+      : `スマホで見る時間が長い${t}には、見るものの選択肢を増やす手があります。Prime Student（Amazonの学生向けプラン）には、動画（Prime Video）や音楽、対象の本の読み放題などがまとまっています。`)
+      + `対象は大学・大学院・短大・専門学校の学生です。` }
+};
+const REC_OF = {P:"audible", N:"audible", S:"student", T:"student"};
+
 
 const $ = id => document.getElementById(id);
 let step = 0, picks = [];
@@ -312,6 +343,13 @@ function result(){
   $("tstat").innerHTML = `約<b>${hours}</b>時間<span class="eq">＝まる${days}日。映画なら${movies}本ぶん。</span>`;
   $("ttry").textContent = t.tr;
   $("tpair").textContent = t.pair;
+
+  const r = REC[REC_OF[best]];
+  const books = Math.floor(hours/10);
+  $("rtitle").textContent = r.title(hours);
+  $("rtext").textContent = r.text(`「${t.name}」`, hours, books, best);
+  $("rlink").textContent = r.btn;
+  $("rlink").href = r.link;
 
   const bc=$("barcode"); bc.innerHTML="";
   for(let i=0;i<46;i++){ const w=[1,1,2,3][Math.floor(Math.random()*4)]; const s=document.createElement("i"); s.style.width=w+"px"; s.style.opacity=Math.random()<.15?0:1; bc.appendChild(s); }
